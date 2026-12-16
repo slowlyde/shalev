@@ -8,6 +8,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const menuToggle = document.getElementById("menuToggle");
   const mobileNav = document.getElementById("mobileNav");
 
+  const closeMobileNav = () => {
+    if (!menuToggle || !mobileNav) return;
+    menuToggle.setAttribute("aria-expanded", "false");
+    mobileNav.hidden = true;
+  };
+
   if (menuToggle && mobileNav) {
     menuToggle.addEventListener("click", () => {
       const expanded = menuToggle.getAttribute("aria-expanded") === "true";
@@ -16,10 +22,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     mobileNav.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => {
-        menuToggle.setAttribute("aria-expanded", "false");
-        mobileNav.hidden = true;
-      });
+      link.addEventListener("click", closeMobileNav);
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 760 && !mobileNav.hidden) {
+        closeMobileNav();
+      }
     });
   }
 
@@ -177,7 +186,13 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.target === modal) closeModal();
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeModal();
+    if (e.key === "Escape") {
+      if (modal && !modal.hidden) {
+        closeModal();
+      } else if (mobileNav && !mobileNav.hidden) {
+        closeMobileNav();
+      }
+    }
   });
 
   // טופס פניות עסקיות ושיתופי פעולה

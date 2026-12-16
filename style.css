@@ -258,19 +258,29 @@ html[lang="en"] body {
 }
 
 .mobile-nav {
+  position: absolute;
+  top: 72px;
+  inset-inline: 0;
+  z-index: 99;
   padding: 0.75rem 1rem 1.25rem;
-  border-top: 1px solid var(--border);
-  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+  background: rgba(11, 12, 16, 0.98);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.65);
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.35rem;
+}
+
+.mobile-nav[hidden] {
+  display: none;
 }
 
 .mobile-nav a {
   text-decoration: none;
   color: var(--off-white);
   font-weight: 700;
-  padding: 0.45rem 0.5rem;
+  padding: 0.5rem 0.65rem;
   border-radius: 8px;
 }
 
@@ -1062,6 +1072,13 @@ html[lang="en"] body {
 
   .hero-placeholder {
     min-height: 320px;
+  }
+}
+
+@media (min-width: 761px) {
+  .mobile-nav,
+  .menu-toggle {
+    display: none !important;
   }
 }
 
