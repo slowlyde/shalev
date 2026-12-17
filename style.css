@@ -131,7 +131,7 @@ html[lang="en"] body {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(7, 7, 9, 0.82);
+  background: rgba(7, 7, 9, 0.84);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
 }
@@ -704,147 +704,171 @@ html[lang="en"] body {
   font-size: 0.98rem;
 }
 
-/* גלריה */
-.gallery-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.25rem;
-}
-
-.filter-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.filter-btn {
-  background: var(--bg-card);
-  color: var(--text-muted);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  padding: 0.5rem 1rem;
-  font-size: 0.88rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s var(--ease);
-}
-
-.filter-btn:hover {
-  color: var(--white);
-  border-color: var(--border-strong);
-}
-
-.filter-btn.active {
-  background: var(--red);
-  border-color: var(--red);
-  color: var(--white);
-}
-
-.gallery-grid {
+/* טיפים ובודק מידת כפפות */
+.tips-layout {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
-}
-
-.gallery-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.25s var(--ease), border-color 0.25s var(--ease);
-}
-
-.gallery-card.is-hidden {
-  display: none;
-}
-
-.gallery-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--border-strong);
-}
-
-.gallery-media {
-  aspect-ratio: 4 / 3;
-  background: var(--bg-elevated);
-  border-bottom: 1px solid var(--border);
-  overflow: hidden;
-}
-
-.gallery-media img,
-.gallery-media video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.gallery-meta {
-  padding: 1.1rem 1.2rem 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  flex: 1;
-}
-
-.gallery-cat {
-  font-size: 0.78rem;
-  font-weight: 800;
-  color: var(--red-bright);
-}
-
-.gallery-meta h3 {
-  margin: 0;
-  font-size: 1.05rem;
-  font-weight: 800;
-}
-
-.open-modal-btn {
-  margin-top: auto;
-  padding-top: 0.65rem;
-  align-self: flex-start;
-  background: transparent;
-  border: none;
-  color: var(--white);
-  font-weight: 700;
-  font-size: 0.88rem;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.open-modal-btn:hover {
-  color: var(--red-bright);
-}
-
-/* יצירת קשר */
-.contact-grid {
-  display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
+  grid-template-columns: 1fr 1.05fr;
   gap: 1.5rem;
   align-items: start;
 }
 
-.contact-card,
-.contact-form {
+.tips-cards {
+  display: grid;
+  gap: 1rem;
+}
+
+.tip-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.35rem;
+  transition: border-color 0.25s var(--ease), transform 0.25s var(--ease);
+}
+
+.tip-card:hover {
+  border-color: var(--border-red);
+  transform: translateY(-2px);
+}
+
+.tip-badge {
+  display: inline-block;
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 1.1rem;
+  letter-spacing: 0.08em;
+  color: var(--red-bright);
+  margin-bottom: 0.2rem;
+}
+
+.tip-card h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+
+.tip-card p {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--text-muted);
+}
+
+.glove-checker {
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  padding: clamp(1.5rem, 3vw, 2.2rem);
+  box-shadow: var(--shadow-lg);
+}
+
+.glove-checker h3 {
+  margin: 0.25rem 0 0.45rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.checker-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.form-row {
+  margin-bottom: 1rem;
+}
+
+.form-row label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--off-white);
+}
+
+.form-row input {
+  width: 100%;
+  padding: 0.8rem 0.9rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--white);
+  font-family: inherit;
+  font-size: 0.96rem;
+  transition: border-color 0.2s var(--ease);
+}
+
+.form-row input:focus {
+  border-color: var(--red-bright);
+  outline: none;
+}
+
+.glove-result {
+  margin-top: 1.25rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+.result-placeholder {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.result-badge {
+  display: inline-block;
+  padding: 0.22rem 0.7rem;
+  border-radius: var(--radius-pill);
+  background: var(--red-soft);
+  border: 1px solid var(--border-red);
+  color: var(--white);
+  font-weight: 800;
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+
+.result-oz {
+  margin: 0 0 0.4rem;
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: var(--red-bright);
+}
+
+.result-note {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--off-white);
+}
+
+.result-error {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--red-bright);
+}
+
+/* ערוצים */
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.contact-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   padding: clamp(1.5rem, 3vw, 2.25rem);
 }
 
-.contact-card h3,
-.contact-form h3 {
+.contact-card h3 {
   margin: 0 0 0.45rem;
   font-size: 1.3rem;
   font-weight: 800;
 }
 
 .contact-desc {
-  margin: 0 0 1.35rem;
+  margin: 0 0 1.2rem;
   color: var(--text-muted);
   font-size: 0.95rem;
 }
@@ -891,44 +915,13 @@ html[lang="en"] body {
   color: var(--white);
 }
 
-.form-row {
-  margin-bottom: 1rem;
-}
-
-.form-row label {
-  display: block;
-  margin-bottom: 0.4rem;
-  font-size: 0.9rem;
-  font-weight: 700;
+.plan-list {
+  margin: 0;
+  padding-inline-start: 1.2rem;
+  display: grid;
+  gap: 0.75rem;
   color: var(--off-white);
-}
-
-.form-row input,
-.form-row select,
-.form-row textarea {
-  width: 100%;
-  padding: 0.8rem 0.95rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-strong);
-  background: var(--bg-elevated);
-  color: var(--white);
-  font-family: inherit;
   font-size: 0.96rem;
-  transition: border-color 0.2s var(--ease);
-}
-
-.form-row input:focus,
-.form-row select:focus,
-.form-row textarea:focus {
-  border-color: var(--red-bright);
-  outline: none;
-}
-
-.form-status {
-  margin-top: 0.9rem;
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: var(--red-bright);
 }
 
 /* פוטר */
@@ -984,68 +977,6 @@ html[lang="en"] body {
   color: var(--red-bright);
 }
 
-/* מודאל */
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  background: rgba(0, 0, 0, 0.82);
-  backdrop-filter: blur(8px);
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-}
-
-.modal-backdrop[hidden] {
-  display: none;
-}
-
-.modal-box {
-  width: min(760px, 100%);
-  background: var(--bg-card);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-xl);
-  overflow: hidden;
-  box-shadow: var(--shadow-lg);
-}
-
-.modal-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1rem 1.35rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.modal-head h3 {
-  margin: 0;
-  font-size: 1.08rem;
-}
-
-.modal-close {
-  background: var(--bg-elevated);
-  color: var(--white);
-  border: 1px solid var(--border);
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: 800;
-}
-
-.modal-body {
-  padding: 1.25rem;
-}
-
-.modal-body img,
-.modal-body video {
-  width: 100%;
-  max-height: 70vh;
-  object-fit: contain;
-  border-radius: var(--radius-md);
-  display: block;
-}
-
 /* אנימציות גלילה */
 .reveal {
   opacity: 0;
@@ -1062,12 +993,9 @@ html[lang="en"] body {
 @media (max-width: 960px) {
   .hero-grid,
   .about-layout,
+  .tips-layout,
   .contact-grid {
     grid-template-columns: 1fr;
-  }
-
-  .gallery-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .hero-placeholder {
@@ -1094,7 +1022,7 @@ html[lang="en"] body {
 
 @media (max-width: 600px) {
   .cards-grid,
-  .gallery-grid {
+  .checker-inputs {
     grid-template-columns: 1fr;
   }
 

@@ -30,6 +30,13 @@ document.addEventListener("DOMContentLoaded", () => {
         closeMobileNav();
       }
     });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !mobileNav.hidden) {
+        closeMobileNav();
+        menuToggle.focus();
+      }
+    });
   }
 
   // סימון קישור ניווט פעיל בגלילה
@@ -77,244 +84,111 @@ document.addEventListener("DOMContentLoaded", () => {
     revealEls.forEach((el) => el.classList.add("is-visible"));
   }
 
-  // בדיקת טעינת קבצי מדיה קיימים והסתרת סלוט ריק רק כשקובץ נטען בהצלחה
-  const checkMediaSlot = (el) => {
-    const placeholder = el.parentElement?.querySelector(".media-placeholder");
-    if (!placeholder) return;
-
+  // בדיקת תמונת פתיחה אם הועלתה
+  const heroImg = document.querySelector("[data-fallback-hide='true']");
+  const heroPlaceholder = heroImg?.parentElement?.querySelector(".media-placeholder");
+  if (heroImg && heroPlaceholder) {
     const showPlaceholder = () => {
-      el.style.display = "none";
-      placeholder.style.display = "flex";
+      heroImg.style.display = "none";
+      heroPlaceholder.style.display = "flex";
     };
-
     const showMedia = () => {
-      placeholder.style.display = "none";
-      el.style.display = "block";
+      heroPlaceholder.style.display = "none";
+      heroImg.style.display = "block";
     };
-
-    if (el.tagName === "IMG") {
-      if (el.complete && el.naturalWidth > 0) {
-        showMedia();
-      } else {
-        showPlaceholder();
-      }
-      el.addEventListener("load", showMedia);
-      el.addEventListener("error", showPlaceholder);
-    } else if (el.tagName === "VIDEO") {
+    if (heroImg.complete && heroImg.naturalWidth > 0) {
+      showMedia();
+    } else {
       showPlaceholder();
-      el.addEventListener("loadeddata", showMedia);
-      el.addEventListener("error", showPlaceholder);
     }
-  };
+    heroImg.addEventListener("load", showMedia);
+    heroImg.addEventListener("error", showPlaceholder);
+  }
 
-  document.querySelectorAll("[data-fallback-hide='true']").forEach(checkMediaSlot);
-
-  // סינון גלריה
-  const filterBtns = document.querySelectorAll(".filter-btn");
-  const galleryCards = document.querySelectorAll(".gallery-card");
-
-  filterBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const filter = btn.getAttribute("data-filter") || "all";
-
-      filterBtns.forEach((b) => b.classList.toggle("active", b === btn));
-
-      galleryCards.forEach((card) => {
-        const cat = card.getAttribute("data-category");
-        const show = filter === "all" || cat === filter;
-        card.classList.toggle("is-hidden", !show);
-      });
-    });
-  });
-
-  // מודאל גלריה
-  const modal = document.getElementById("mediaModal");
-  const modalTitle = document.getElementById("modalTitle");
-  const modalBody = document.getElementById("modalBody");
-  const modalClose = document.getElementById("modalClose");
-  let lastFocusedEl = null;
-
-  const closeModal = () => {
-    if (!modal || modal.hidden) return;
-    modal.hidden = true;
-    if (modalBody) modalBody.innerHTML = "";
-    document.body.style.overflow = "";
-    if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
-      lastFocusedEl.focus();
-    }
-  };
-
-  document.querySelectorAll(".open-modal-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      if (!modal || !modalTitle || !modalBody) return;
-      lastFocusedEl = btn;
-      const title = btn.getAttribute("data-modal-title") || "SHALEV ARZUAN";
-      const src = btn.getAttribute("data-modal-src") || "";
-      const type = btn.getAttribute("data-modal-type") || "image";
-
-      modalTitle.textContent = title;
-      modalBody.innerHTML = "";
-
-      if (type === "video") {
-        const vid = document.createElement("video");
-        vid.src = src;
-        vid.controls = true;
-        vid.autoplay = true;
-        vid.playsInline = true;
-        vid.addEventListener("error", () => {
-          modalBody.innerHTML = `<p style="margin:0;color:#a6aebc;">הקובץ <code>${src}</code> טרם הועלה לתיקיית הפרויקט.</p>`;
-        });
-        modalBody.appendChild(vid);
-      } else {
-        const img = document.createElement("img");
-        img.src = src;
-        img.alt = title;
-        img.addEventListener("error", () => {
-          modalBody.innerHTML = `<p style="margin:0;color:#a6aebc;">הקובץ <code>${src}</code> טרם הועלה לתיקיית הפרויקט.</p>`;
-        });
-        modalBody.appendChild(img);
-      }
-
-      modal.hidden = false;
-      document.body.style.overflow = "hidden";
-      modalClose?.focus();
-    });
-  });
-
-  modalClose?.addEventListener("click", closeModal);
-  modal?.addEventListener("click", (e) => {
-    if (e.target === modal) closeModal();
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      if (modal && !modal.hidden) {
-        closeModal();
-      } else if (mobileNav && !mobileNav.hidden) {
-        closeMobileNav();
-      }
-    }
-  });
-
-  // טופס פניות עסקיות ושיתופי פעולה
-  const businessForm = document.getElementById("businessForm");
-  const formStatus = document.getElementById("formStatus");
-
-  businessForm?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const nameInput = document.getElementById("senderName");
-    const emailInput = document.getElementById("senderEmail");
-    const messageInput = document.getElementById("messageBody");
-
-    const nameVal = nameInput?.value.trim() || "";
-    const emailVal = emailInput?.value.trim() || "";
-    const msgVal = messageInput?.value.trim() || "";
-
-    if (!nameVal || !emailVal || !emailVal.includes("@") || !msgVal) {
-      if (formStatus) {
-        formStatus.textContent =
-          currentLang === "en"
-            ? "Please fill in your name, a valid email address, and inquiry details."
-            : "נא למלא שם, כתובת אימייל תקינה ואת פרטי הפנייה.";
-      }
-      return;
-    }
-
-    if (formStatus) {
-      formStatus.textContent =
-        currentLang === "en"
-          ? "Inquiry prepared. For direct contact, you can also reach out via Instagram (@shalevarzuan) or TikTok (@shalev_arzuan)."
-          : "הפנייה נבדקה בהצלחה. ליצירת קשר ישירה מהירה ניתן לפנות גם לאינסטגרם (@shalevarzuan) או לטיקטוק (@shalev_arzuan).";
-    }
-    businessForm.reset();
-  });
-
-  // החלפת שפה עברית / אנגלית
+  // תרגומים עברית / אנגלית
   const translations = {
     en: {
       skip_link: "Skip to main content",
       nav_home: "Home",
       nav_about: "About",
-      nav_disciplines: "Disciplines",
-      nav_gallery: "Gallery",
-      nav_contact: "Contact",
-      hero_badge: "Ashkelon • Instagram & TikTok",
+      nav_disciplines: "Focus",
+      nav_tips: "Bag Tips & Gloves",
+      nav_contact: "Channels",
+      hero_badge: "Ashkelon • Home Bag Setup • Social",
       hero_subname: "שליו ארזואן",
-      hero_discipline: "MUAY THAI | KICKBOXING | FIGHTER",
+      hero_discipline: "BOXING | BAG TRAINING | HOME ROOM",
       hero_lead:
-        "Content creator based in Ashkelon on Instagram and TikTok focused on martial arts and boxing—handwork, footwork, combinations, heavy bag sessions, and training content.",
+        "Building step by step: setting up my room, hanging a heavy bag, practicing clean fundamentals, and filming simple, honest training clips right from there.",
       cta_instagram: "Instagram",
       cta_tiktok: "TikTok",
-      hero_slot_title: "Main Hero Feature Frame",
+      hero_slot_title: "Home Heavy Bag Corner",
       hero_slot_desc:
-        "Place your primary training or portrait photo at assets/hero.jpg and it will display automatically inside this frame.",
-      hero_caption_left: "SHALEV ARZUAN • שליו ארזואן",
+        "Once the room is set and the bag is up, you can place a photo at assets/hero.jpg.",
+      hero_caption_left: "שליו ארזואן • Home Sessions",
       hero_caption_right: "Ashkelon",
       about_eyebrow: "01 / ABOUT",
-      about_title: "Journey, Training & Content Creation",
+      about_title: "Starting Simple: Straight From the Room",
       about_p1:
-        "I am Shalev Arzuan (שליו ארזואן), a content creator based in Ashkelon sharing martial arts and boxing content on Instagram (@shalevarzuan) and TikTok (@shalev_arzuan).",
+        "I'm Shalev Arzuan (שליו ארזואן) from Ashkelon. My pages are still small and growing slowly, with real focus on learning and sharing practical basics.",
       about_p2:
-        "My path in combat sports is built on consistent mat and gym work—connecting rhythm, precision, training discipline, and steady progression in stand-up, combinations, and footwork.",
+        "The plan is to fix up my room, hang a heavy bag properly, and film my clips straight from there—simple drills, posture, and everyday progress.",
       about_p3:
-        "Through my social channels and this personal hub, I bring together my personal brand, workout moments, and a direct channel for business inquiries and collaborations.",
-      pillar1_title: "Bio & Location",
-      pillar1_desc: "Shalev Arzuan based in Ashkelon — clear, consistent presence across social platforms.",
-      pillar2_title: "Training & Progression",
-      pillar2_desc: "Ongoing focus on striking technique, timing, explosive power, and distance control.",
-      pillar3_title: "Content & Collaborations",
-      pillar3_desc: "Short-form videos, gym clips, and brand partnerships tailored to combat sports.",
-      disc_eyebrow: "02 / DISCIPLINES",
-      disc_title: "Core Disciplines & Training Focus",
-      d1_title: "Muay Thai",
+        "This site is kept clean and easy so anyone starting out on a bag can get clear tips without confusion.",
+      pillar1_title: "Room & Heavy Bag",
+      pillar1_desc: "Safe space in the room, solid mount, and clear, straightforward videos.",
+      pillar2_title: "Consistency Over Ego",
+      pillar2_desc: "Three clean rounds of stance, breathing, and guard beat wild swinging.",
+      pillar3_title: "Small Community, Real Start",
+      pillar3_desc: "Built for beginners who want practical bag guidance from day one.",
+      disc_eyebrow: "02 / FOCUS",
+      disc_title: "What We Focus On in Training & Clips",
+      d1_title: "Beginner Heavy Bag Work",
       d1_desc:
-        "Combining punches, kicks, knees, and elbows alongside clinch work, balance, and round-to-round pace.",
-      d2_title: "Kickboxing",
+        "How to stand in front of the bag, judge range, throw clean jabs and straights, and return to guard.",
+      d2_title: "Stance, Feet & Breathing",
       d2_desc:
-        "Dynamic stand-up striking, sharp transitions between hands and kicks, fast reactions, and angle control.",
-      d3_title: "Heavy Bag Training",
+        "Balance, light movement on the balls of the feet, and short exhales on punches so you don't gas out fast.",
+      d3_title: "Simple Combinations",
       d3_desc:
-        "Building endurance, strike power, and continuous flow on the heavy bag while maintaining structured guard and recovery.",
-      d4_title: "Techniques, Combinations & Footwork",
+        "Short, repeatable combos (like 1-2 or 1-2-3) instead of complex sequences where hands drop.",
+      d4_title: "Boxing, Kickboxing & Muay Thai",
       d4_desc:
-        "Drilling clean strike sequences, footwork mechanics, angle shifts, and controlled openings in motion.",
-      gal_eyebrow: "03 / GALLERY",
-      gal_title: "Training Photos, Boxing Videos & Short Clips",
-      filter_all: "All",
-      filter_photos: "Training Photos",
-      filter_boxing: "Boxing Videos",
-      filter_shorts: "Short Clips",
-      g1_title: "Training Photo #01",
-      g1_desc: "Place an image at assets/gallery-1.jpg to display this training photo.",
-      g2_title: "Boxing Video #01",
-      g2_desc: "Place a video at assets/boxing-session-1.mp4 to enable playback.",
-      g3_title: "High-Quality Short #01",
-      g3_desc: "Place a short clip at assets/short-clip-1.mp4 for vertical/short showcase.",
-      g4_title: "Training Photo #02",
-      g4_desc: "Place an image at assets/gallery-2.jpg to display the second photo.",
-      g5_title: "Boxing Video #02",
-      g5_desc: "Place a video at assets/boxing-session-2.mp4 to enable playback.",
-      g6_title: "High-Quality Short #02",
-      g6_desc: "Place a short clip at assets/short-clip-2.mp4 for vertical/short showcase.",
-      view_item: "Preview / Details",
-      contact_eyebrow: "04 / CONTACT",
-      contact_title: "Social Channels & Business Inquiries",
-      social_box_title: "Official Channels",
-      social_box_desc: "Follow for new training clips, updates, and direct messages:",
+        "Stand-up fundamentals inspired by striking arts, always prioritizing wrist safety and control at home.",
+      tips_eyebrow: "03 / BEGINNER BAG TIPS & GLOVE CHECK",
+      tips_title: "How to Start on a Heavy Bag Without Hurting Yourself",
+      tip1_title: "Hand Wraps & Gloves First",
+      tip1_desc:
+        "Don't hit a heavy bag bare-knuckled or in flimsy gloves. Good wraps support your wrist and knuckles.",
+      tip2_title: "Land With Your Front Two Knuckles",
+      tip2_desc:
+        "On straight punches, aim to connect cleanly with the first two knuckles on a tight, firm fist.",
+      tip3_title: "Start Around 60% Power & Breathe",
+      tip3_desc:
+        "Beginners often throw max power for 20 seconds and burn out. Keep a steady rhythm, exhale, and keep hands up.",
+      tip4_title: "Keep Range Where Arms Nearly Extend",
+      tip4_desc:
+        "Too close makes punches cramped; too far pulls you off balance forward.",
+      checker_eyebrow: "QUICK GLOVE CHECK",
+      checker_title: "Glove Size Estimate (oz) by Age, Weight & Height",
+      checker_desc:
+        "Enter your details for a rough bag glove size estimate. General guidance only—always test fit with hand wraps.",
+      label_age: "Age (yrs)",
+      label_weight: "Weight (kg)",
+      label_height: "Height (cm)",
+      btn_check_glove: "Check Recommended Glove Size",
+      result_idle: "Your estimate will appear here after entering age, weight, and height.",
+      contact_eyebrow: "04 / CHANNELS & PLAN",
+      contact_title: "Where to Follow the Room Clips",
+      social_box_title: "My Social Pages",
+      social_box_desc:
+        "Small pages growing step by step—where room bag clips, basics, and beginner tips will live:",
       location_label: "Location:",
       location_value: "Ashkelon, Israel",
-      form_title: "Business & Collaborations",
-      form_desc: "Send details for sponsorships, campaigns, content creation, or brand partnerships.",
-      label_name: "Full Name / Brand",
-      ph_name: "e.g. Alex Cohen / Sports Brand",
-      label_email: "Contact Email",
-      label_type: "Inquiry Type",
-      opt_collab: "Collaboration / Sponsorship",
-      opt_content: "Content Creation & Social",
-      opt_appearance: "Event / Special Project",
-      opt_other: "General Inquiry",
-      label_message: "Inquiry Details",
-      ph_message: "Share brief details about the collaboration, timeline, and goals...",
-      btn_submit: "Send Business Inquiry",
+      room_plan_title: "Next Steps for the Room & Content",
+      room_plan_desc: "No hype—just a straightforward sequence:",
+      plan_1: "Prep the room corner and mount a heavy bag safely.",
+      plan_2: "Film short, clear clips of heavy bag work and basic drills.",
+      plan_3: "Share practical tips for people starting out and unsure where to begin.",
       footer_sub: "שליו ארזואן • Ashkelon",
       footer_rights: "All rights reserved."
     }
@@ -324,12 +198,6 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const key = el.getAttribute("data-i18n");
     if (key) heDefaults[key] = el.textContent || "";
-  });
-
-  const hePlaceholders = {};
-  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
-    const key = el.getAttribute("data-i18n-placeholder");
-    if (key) hePlaceholders[key] = el.getAttribute("placeholder") || "";
   });
 
   let currentLang = "he";
@@ -351,18 +219,101 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!key) return;
       el.textContent = isEn ? translations.en[key] || heDefaults[key] : heDefaults[key];
     });
-
-    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
-      const key = el.getAttribute("data-i18n-placeholder");
-      if (!key) return;
-      el.setAttribute(
-        "placeholder",
-        isEn ? translations.en[key] || hePlaceholders[key] : hePlaceholders[key]
-      );
-    });
   };
 
   langToggle?.addEventListener("click", () => {
     applyLanguage(currentLang === "he" ? "en" : "he");
+  });
+
+  // בודק מידת כפפות (oz) לפי גיל, משקל וגובה
+  const gloveForm = document.getElementById("gloveForm");
+  const gloveResult = document.getElementById("gloveResult");
+
+  const getGloveRecommendation = (age, weightKg, heightCm) => {
+    // חישוב משקל אפקטיבי משולב משקל וגובה (למקרה שמישהו גבוה או נמוך מאוד למשקלו)
+    const heightFactor = (heightCm - 165) * 0.18;
+    const effectiveWeight = weightKg + heightFactor;
+
+    let oz = "12 oz";
+    let noteHe = "מידה נפוצה ונוחה לעבודת שק ולמידה של טכניקה.";
+    let noteEn = "A common, comfortable size for bag work and learning clean technique.";
+
+    if (age < 12 || weightKg < 38) {
+      oz = "8 oz – 10 oz";
+      noteHe = "לילדים/צעירים או משקל קל — חשוב שהכפפה תיסגר היטב על פרק כף היד ולא תחליק.";
+      noteEn = "For younger/lighter frames — make sure the wrist strap locks firmly without sliding.";
+    } else if (effectiveWeight < 55) {
+      oz = "10 oz – 12 oz";
+      noteHe = "מתאים למשקל קל-בינוני על השק; מומלץ למדוד עם תחבושות כדי לוודא ריפוד מספק.";
+      noteEn = "Fits lighter-medium weights on the bag; test with wraps for enough knuckle padding.";
+    } else if (effectiveWeight < 78) {
+      oz = "12 oz – 14 oz";
+      noteHe = "טווח מצוין לשק: 12oz למהירות ותחושה, או 14oz ליותר ריפוד והגנה על המפרקים.";
+      noteEn = "Great bag range: 12oz for speed/feel, or 14oz for extra padding and joint protection.";
+    } else {
+      oz = "14 oz – 16 oz";
+      noteHe = "למשקל/גובה גבוהים מומלץ בדרך כלל 14oz–16oz לשמירה טובה יותר על כף היד והמפרקים על השק.";
+      noteEn = "For heavier or taller builds, 14oz–16oz usually gives better wrist and knuckle protection on a heavy bag.";
+    }
+
+    if (age < 15 && oz !== "8 oz – 10 oz") {
+      noteHe += " בגיל צעיר כדאי להעדיף כפפה שיושבת צמוד ויציב ולא כבדה מדי לעייפות.";
+      noteEn += " For younger ages, prioritize a snug, stable fit that doesn't tire out the arms too fast.";
+    }
+
+    return { oz, noteHe, noteEn };
+  };
+
+  gloveForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!gloveResult) return;
+
+    const ageVal = Number(document.getElementById("userAge")?.value);
+    const weightVal = Number(document.getElementById("userWeight")?.value);
+    const heightVal = Number(document.getElementById("userHeight")?.value);
+
+    const isValid =
+      Number.isFinite(ageVal) &&
+      ageVal >= 6 &&
+      ageVal <= 90 &&
+      Number.isFinite(weightVal) &&
+      weightVal >= 20 &&
+      weightVal <= 180 &&
+      Number.isFinite(heightVal) &&
+      heightVal >= 100 &&
+      heightVal <= 230;
+
+    gloveResult.textContent = "";
+
+    if (!isValid) {
+      const errP = document.createElement("p");
+      errP.className = "result-error";
+      errP.textContent =
+        currentLang === "en"
+          ? "Please enter valid values: age (6–90), weight (20–180 kg), and height (100–230 cm)."
+          : "נא להזין נתונים תקינים: גיל (6–90), משקל (20–180 ק״ג) וגובה (100–230 ס״מ).";
+      gloveResult.appendChild(errP);
+      return;
+    }
+
+    const { oz, noteHe, noteEn } = getGloveRecommendation(ageVal, weightVal, heightVal);
+
+    const badge = document.createElement("span");
+    badge.className = "result-badge";
+    badge.textContent =
+      currentLang === "en"
+        ? `Age ${ageVal} • ${weightVal} kg • ${heightVal} cm`
+        : `גיל ${ageVal} • ${weightVal} ק״ג • ${heightVal} ס״מ`;
+
+    const ozEl = document.createElement("p");
+    ozEl.className = "result-oz ltr";
+    ozEl.textContent =
+      currentLang === "en" ? `Suggested Bag Glove: ${oz}` : `המלצה משוערת לשק: ${oz}`;
+
+    const noteEl = document.createElement("p");
+    noteEl.className = "result-note";
+    noteEl.textContent = currentLang === "en" ? noteEn : noteHe;
+
+    gloveResult.append(badge, ozEl, noteEl);
   });
 });
